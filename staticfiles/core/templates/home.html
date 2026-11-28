@@ -96,10 +96,6 @@
         <input type="file" name="profile_picture" id="id_profile_picture" accept="image/jpeg,image/png,image/webp,image/gif" required>
       </label>
       <p id="avatar-msg" class="hint msg" role="status"></p>
-      <div class="previews">
-        <figure>{% include "_preview.html" with cls="av-lg" %}<figcaption class="hint">On your profile</figcaption></figure>
-        <figure>{% include "_preview.html" with cls="av-sm" %}<figcaption class="hint">In comments</figcaption></figure>
-      </div>
       <div class="dlg-f">
         <button class="btn" type="button" data-close-avatar>Cancel</button>
         <button class="btn btn-primary" id="save-avatar" disabled>Save photo</button>

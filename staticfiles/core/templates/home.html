@@ -1,0 +1,113 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ profile.name }} | Profile</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+  <header class="topbar">
+    <a class="logo" href="{% url 'profile' %}" aria-label="Home"><img src="{% static 'images/facebook-logo.webp' %}" alt="Facebook"></a>
+    <input class="search" type="search" placeholder="Search" aria-label="Search">
+    <div class="top-me">{% include "_avatar.html" with cls="av-sm" %}</div>
+  </header>
+
+  <div class="head">
+    <div class="wrap">
+      <div class="cover" role="img" aria-label="Cover photo"></div>
+      <div class="who">
+        <div class="avatar-wrap">
+          {% include "_avatar.html" with cls="av-xl" alt=profile.name %}
+          <button class="cam" type="button" data-open-avatar aria-label="Change profile picture">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L8 6H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.5"/></svg>
+          </button>
+        </div>
+        <div>
+          <h1>{{ profile.name }}</h1>
+          <p>{{ profile.bio }}</p>
+        </div>
+        <div class="actions">
+          <button class="btn btn-primary" type="button" data-open-avatar>Change photo</button>
+        </div>
+      </div>
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" aria-selected="true" data-tab="posts">Posts</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="about">About</button>
+      </div>
+    </div>
+  </div>
+
+  <main class="wrap grid">
+    <aside class="card intro">
+      <h2>Intro</h2>
+      {% if profile.works_at %}<p>Works at <b>{{ profile.works_at }}</b></p>{% endif %}
+      {% if profile.lives_in %}<p>Lives in <b>{{ profile.lives_in }}</b></p>{% endif %}
+      {% if profile.hometown %}<p>From <b>{{ profile.hometown }}</b></p>{% endif %}
+    </aside>
+
+    <div>
+      <section data-panel="posts">
+        <form class="card composer" id="composer">
+          {% include "_avatar.html" with cls="av-md" %}
+          <input name="text" placeholder="What's on your mind, {{ profile.name|truncatewords:1 }}?" aria-label="Write a post" autocomplete="off">
+          <button class="btn btn-primary">Post</button>
+        </form>
+        <div id="feed">
+          {% for p in posts %}
+          <article class="card post">
+            <div class="post-h">
+              {% include "_avatar.html" with cls="av-md" %}
+              <div><b>{{ profile.name }}</b><small class="when">{{ p.when }}</small></div>
+            </div>
+            <p class="post-text">{{ p.text }}</p>
+            <div class="meta"><span class="count">{{ p.likes }}</span> likes</div>
+            <div class="post-f"><button class="like" type="button">Like</button></div>
+          </article>
+          {% endfor %}
+        </div>
+      </section>
+
+      <section class="card about" data-panel="about" hidden>
+        <h2>About</h2>
+        <dl>
+          <dt>Name</dt><dd>{{ profile.name }}</dd>
+          <dt>Bio</dt><dd>{{ profile.bio|default:"Not added yet" }}</dd>
+          <dt>Work</dt><dd>{{ profile.works_at|default:"Not added yet" }}</dd>
+          <dt>Lives in</dt><dd>{{ profile.lives_in|default:"Not added yet" }}</dd>
+          <dt>From</dt><dd>{{ profile.hometown|default:"Not added yet" }}</dd>
+        </dl>
+      </section>
+    </div>
+  </main>
+
+  <dialog id="avatar-dialog" aria-labelledby="dlg-title">
+    <form method="post" action="{% url 'upload_avatar' %}" enctype="multipart/form-data">
+      {% csrf_token %}
+      <div class="dlg-h">
+        <h2 id="dlg-title">Update profile picture</h2>
+        <button class="btn" type="button" data-close-avatar aria-label="Close">&#10005;</button>
+      </div>
+      <label class="drop">
+        <strong>Choose a photo</strong> or drop it here
+        <span class="hint">JPG, PNG, WebP or GIF, up to 5 MB</span>
+        <input type="file" name="profile_picture" id="id_profile_picture" accept="image/jpeg,image/png,image/webp,image/gif" required>
+      </label>
+      <p id="avatar-msg" class="hint msg" role="status"></p>
+      <div class="previews">
+        <figure>{% include "_preview.html" with cls="av-lg" %}<figcaption class="hint">On your profile</figcaption></figure>
+        <figure>{% include "_preview.html" with cls="av-sm" %}<figcaption class="hint">In comments</figcaption></figure>
+      </div>
+      <div class="dlg-f">
+        <button class="btn" type="button" data-close-avatar>Cancel</button>
+        <button class="btn btn-primary" id="save-avatar" disabled>Save photo</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toasts">{% for m in messages %}<p class="toast {{ m.tags }}" role="status">{{ m }}</p>{% endfor %}</div>
+  <script src="{% static 'js/script.js' %}"></script>
+</body>
+</html>
